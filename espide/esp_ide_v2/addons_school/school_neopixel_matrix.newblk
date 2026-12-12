@@ -1,0 +1,126 @@
+/*
+{
+  "id": "school_neopixel_matrix",
+  "name": "School NeoPixel Matrix",
+  "description": "Classroom-friendly NeoPixel matrix helpers (8x8, column-serpentine)",
+  "version": "1.0.0",
+  "author": "School customization for ESP IDE",
+  "changelog": [
+    "1.0.0: Initial release with Set NeoPixel 8x8 and NeoPixel 8x8 Grid blocks."
+  ]
+}
+*/
+
+Blockly.Blocks['school_neopixel_set_8x8'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Nastav NeoPixel 8x8', 'Set NeoPixel 8x8'));
+
+    this.appendValueInput('x')
+      .setCheck('Number')
+      .setAlign(Blockly.ALIGN_RIGHT)
+      .appendField(espideAddonText('X (sloupec)', 'X (column)'));
+
+    this.appendValueInput('y')
+      .setCheck('Number')
+      .setAlign(Blockly.ALIGN_RIGHT)
+      .appendField(espideAddonText('Y (řádek)', 'Y (row)'));
+
+    this.appendValueInput('color')
+      .setCheck(null)
+      .setAlign(Blockly.ALIGN_RIGHT)
+      .appendField(espideAddonText('Barva', 'Color'));
+
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour('#df006e');
+    this.setTooltip(espideAddonText(
+      'Nastaví jeden pixel na 8x8 matici s hadím pořadím po sloupcích. Použijte blok zapsání NeoPixel pro odeslání dat.',
+      'Sets one pixel on an 8x8 matrix with column-serpentine order. Use NeoPixel write block to send data.'
+    ));
+  }
+};
+
+Blockly.Blocks['school_neopixel_grid_8x8'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('NeoPixel 8x8 mřížka', 'NeoPixel 8x8 Grid'));
+
+    for (let row = 0; row < 8; row++) {
+      const input = this.appendDummyInput();
+      for (let col = 0; col < 8; col++) {
+        input.appendField(new Blockly.FieldColour('#000000'), `R${row}C${col}`);
+      }
+    }
+
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour('#df006e');
+    this.setTooltip(espideAddonText(
+      'Nastaví všech 64 pixelů 8x8 matice a rovnou provede np.write(). Používá hadí pořadí po sloupcích.',
+      'Sets all 64 pixels of an 8x8 matrix and calls np.write(). Uses column-serpentine order.'
+    ));
+  }
+};
+
+Blockly.Python['school_neopixel_set_8x8'] = function(block) {
+  const valueX = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_ATOMIC) || '0';
+  const valueY = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_ATOMIC) || '0';
+  const valueColor = Blockly.Python.valueToCode(block, 'color', Blockly.Python.ORDER_ATOMIC) || '(0,0,0)';
+
+  Blockly.Python.definitions_['school_np_index_col_serp'] =
+    'def school_np_index_col_serpentine(x, y, width, height):\n' +
+    '    x = max(0, min(width - 1, int(x)))\n' +
+    '    y = max(0, min(height - 1, int(y)))\n' +
+    '    if x % 2 == 0:\n' +
+    '        return x * height + y\n' +
+    '    return x * height + (height - 1 - y)\n';
+
+  let code = '';
+  code += `np[school_np_index_col_serpentine(${valueX}, ${valueY}, 8, 8)] = ${valueColor}\n`;
+  return code;
+};
+
+Blockly.Python['school_neopixel_grid_8x8'] = function(block) {
+  Blockly.Python.definitions_['school_np_index_col_serp'] =
+    'def school_np_index_col_serpentine(x, y, width, height):\n' +
+    '    x = max(0, min(width - 1, int(x)))\n' +
+    '    y = max(0, min(height - 1, int(y)))\n' +
+    '    if x % 2 == 0:\n' +
+    '        return x * height + y\n' +
+    '    return x * height + (height - 1 - y)\n';
+
+  let code = '';
+  for (let col = 0; col < 8; col++) {
+    for (let row = 0; row < 8; row++) {
+      const hex = block.getFieldValue(`R${row}C${col}`) || '#000000';
+      const rgb = Tool.HEX2RGB(hex);
+      code += `np[school_np_index_col_serpentine(${col}, ${row}, 8, 8)] = (${rgb.r}, ${rgb.g}, ${rgb.b})\n`;
+    }
+  }
+  code += 'np.write()\n';
+  return code;
+};
+
+<!toolbox!>
+<category name="School add-ons" data-name-cs="Školní doplňky" data-name-en="School add-ons" colour="#6f42c1">
+  <label text="NeoPixel matice" data-text-cs="NeoPixel matice" data-text-en="NeoPixel matrix"></label>
+
+  <block type="school_neopixel_set_8x8">
+    <value name="x">
+      <shadow type="math_number">
+        <field name="NUM">0</field>
+      </shadow>
+    </value>
+    <value name="y">
+      <shadow type="math_number">
+        <field name="NUM">0</field>
+      </shadow>
+    </value>
+    <value name="color">
+      <shadow type="neopixel_color_colors"></shadow>
+    </value>
+  </block>
+
+  <block type="school_neopixel_grid_8x8"></block>
+</category>

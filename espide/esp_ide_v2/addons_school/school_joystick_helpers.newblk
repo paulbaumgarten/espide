@@ -1,0 +1,207 @@
+/*
+{
+  "id": "school_joystick_helpers",
+  "name": "School Joystick Helpers",
+  "description": "Beginner-friendly joystick helper blocks (ADC direct read)",
+  "version": "1.0.0",
+  "author": "School customization for ESP IDE",
+  "changelog": [
+    "1.0.0: Initial release with joystick helper init, read and direction check blocks."
+  ],
+  "pin_defaults": {
+    "ESP32S3": {
+      "joy_x": 1,
+      "joy_y": 2,
+      "joy_sw": 3
+    }
+  }
+}
+*/
+
+Blockly.Blocks['school_joystick_init'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Inicializuj joystick', 'Initialize joystick'));
+
+    this.appendValueInput('x_pin')
+      .setCheck('Number')
+      .setAlign(Blockly.ALIGN_RIGHT)
+      .appendField(espideAddonText('X pin', 'X pin'));
+
+    this.appendValueInput('y_pin')
+      .setCheck('Number')
+      .setAlign(Blockly.ALIGN_RIGHT)
+      .appendField(espideAddonText('Y pin', 'Y pin'));
+
+    this.appendValueInput('button_pin')
+      .setCheck('Number')
+      .setAlign(Blockly.ALIGN_RIGHT)
+      .appendField(espideAddonText('Tlačítko pin', 'Button pin'));
+
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour('#1CA1FF');
+    this.setTooltip(espideAddonText(
+      'Inicializuje 2osý analogový joystick s tlačítkem.',
+      'Initializes a 2-axis analog joystick with push button.'
+    ));
+  }
+};
+
+Blockly.Blocks['school_joystick_x'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Joystick směr X', 'Joystick X direction'));
+    this.setOutput(true, 'Number');
+    this.setColour('#1CA1FF');
+    this.setTooltip(espideAddonText(
+      'Vrací -1 vlevo, 0 střed, 1 vpravo.',
+      'Returns -1 left, 0 center, 1 right.'
+    ));
+  }
+};
+
+Blockly.Blocks['school_joystick_y'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Joystick směr Y', 'Joystick Y direction'));
+    this.setOutput(true, 'Number');
+    this.setColour('#1CA1FF');
+    this.setTooltip(espideAddonText(
+      'Vrací 1 nahoru, 0 střed, -1 dolů.',
+      'Returns 1 up, 0 center, -1 down.'
+    ));
+  }
+};
+
+Blockly.Blocks['school_joystick_button'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Joystick tlačítko stisknuto', 'Joystick button pressed'));
+    this.setOutput(true, 'Boolean');
+    this.setColour('#1CA1FF');
+    this.setTooltip(espideAddonText(
+      'Vrací PRAVDA, když je tlačítko joysticku stisknuto.',
+      'Returns TRUE when joystick button is pressed.'
+    ));
+  }
+};
+
+Blockly.Blocks['school_joystick_x_is'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Joystick X je', 'Joystick X is'))
+      .appendField(new Blockly.FieldDropdown([
+        [espideAddonText('VLEVO', 'LEFT'), '-1'],
+        [espideAddonText('STŘED', 'CENTER'), '0'],
+        [espideAddonText('VPRAVO', 'RIGHT'), '1']
+      ]), 'DIR');
+    this.setOutput(true, 'Boolean');
+    this.setColour('#1CA1FF');
+  }
+};
+
+Blockly.Blocks['school_joystick_y_is'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(espideAddonText('Joystick Y je', 'Joystick Y is'))
+      .appendField(new Blockly.FieldDropdown([
+        [espideAddonText('NAHORU', 'UP'), '1'],
+        [espideAddonText('STŘED', 'CENTER'), '0'],
+        [espideAddonText('DOLŮ', 'DOWN'), '-1']
+      ]), 'DIR');
+    this.setOutput(true, 'Boolean');
+    this.setColour('#1CA1FF');
+  }
+};
+
+Blockly.Python['school_joystick_init'] = function(block) {
+  const xPin = Blockly.Python.valueToCode(block, 'x_pin', Blockly.Python.ORDER_ATOMIC) || '1';
+  const yPin = Blockly.Python.valueToCode(block, 'y_pin', Blockly.Python.ORDER_ATOMIC) || '2';
+  const buttonPin = Blockly.Python.valueToCode(block, 'button_pin', Blockly.Python.ORDER_ATOMIC) || '3';
+
+  Blockly.Python.definitions_['school_joystick_imports'] = 'from machine import Pin, ADC';
+  Blockly.Python.definitions_['school_joystick_class'] =
+    'class SchoolJoystick:\n' +
+    '    def __init__(self, x_pin, y_pin, button_pin):\n' +
+    '        self._joy_x = ADC(Pin(x_pin))\n' +
+    '        self._joy_x.atten(ADC.ATTN_11DB)\n' +
+    '        self._joy_y = ADC(Pin(y_pin))\n' +
+    '        self._joy_y.atten(ADC.ATTN_11DB)\n' +
+    '        self._joy_btn = Pin(button_pin, Pin.IN, Pin.PULL_UP)\n' +
+    '\n' +
+    '    @property\n' +
+    '    def x(self):\n' +
+    '        x_val = self._joy_x.read_u16()\n' +
+    '        if x_val < 20000:\n' +
+    '            return -1\n' +
+    '        if x_val > 40000:\n' +
+    '            return 1\n' +
+    '        return 0\n' +
+    '\n' +
+    '    @property\n' +
+    '    def y(self):\n' +
+    '        y_val = self._joy_y.read_u16()\n' +
+    '        if y_val < 20000:\n' +
+    '            return 1\n' +
+    '        if y_val > 40000:\n' +
+    '            return -1\n' +
+    '        return 0\n' +
+    '\n' +
+    '    @property\n' +
+    '    def button(self):\n' +
+    '        return not self._joy_btn.value()\n';
+
+  return `school_joystick = SchoolJoystick(${xPin}, ${yPin}, ${buttonPin})\n`;
+};
+
+Blockly.Python['school_joystick_x'] = function() {
+  return ['school_joystick.x', Blockly.Python.ORDER_NONE];
+};
+
+Blockly.Python['school_joystick_y'] = function() {
+  return ['school_joystick.y', Blockly.Python.ORDER_NONE];
+};
+
+Blockly.Python['school_joystick_button'] = function() {
+  return ['school_joystick.button', Blockly.Python.ORDER_NONE];
+};
+
+Blockly.Python['school_joystick_x_is'] = function(block) {
+  const dir = block.getFieldValue('DIR') || '0';
+  return [`(school_joystick.x == ${dir})`, Blockly.Python.ORDER_NONE];
+};
+
+Blockly.Python['school_joystick_y_is'] = function(block) {
+  const dir = block.getFieldValue('DIR') || '0';
+  return [`(school_joystick.y == ${dir})`, Blockly.Python.ORDER_NONE];
+};
+
+<!toolbox!>
+<category name="School add-ons" data-name-cs="Školní doplňky" data-name-en="School add-ons" colour="#6f42c1">
+  <label text="Joystick helper" data-text-cs="Joystick helper" data-text-en="Joystick helper"></label>
+
+  <block type="school_joystick_init">
+    <value name="x_pin">
+      <shadow type="adc_ESP32S3_pinout">
+        <field name="PIN" data-pin-role="joy_x">1</field>
+      </shadow>
+    </value>
+    <value name="y_pin">
+      <shadow type="adc_ESP32S3_pinout">
+        <field name="PIN" data-pin-role="joy_y">2</field>
+      </shadow>
+    </value>
+    <value name="button_pin">
+      <shadow type="pinout_ESP32S3">
+        <field name="PIN" data-pin-role="joy_sw">3</field>
+      </shadow>
+    </value>
+  </block>
+
+  <block type="school_joystick_x"></block>
+  <block type="school_joystick_y"></block>
+  <block type="school_joystick_button"></block>
+  <block type="school_joystick_x_is"></block>
+  <block type="school_joystick_y_is"></block>
+</category>

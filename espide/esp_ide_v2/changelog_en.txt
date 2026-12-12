@@ -1,0 +1,602 @@
+[08.11.2026] 2.1.113
+- Added Czech and English release history covering the debugger, editor performance improvements, the MicroPython update and dashboard support in the simulator.
+
+[08.11.2026] 2.1.112_beta
+- The floating dashboard can now be dragged using the entire top header, including empty space and padding. Maximize and close buttons remain independently usable; arrow-key movement and window resizing are preserved.
+- Fixed the floating dashboard gradually growing when moved because its border was counted in the window dimensions.
+
+[08.11.2026] 2.1.110_beta
+- Added the missing Dashboard block to the Program category in the simulator toolbox.
+
+[08.11.2026] 2.1.109_beta
+- The dashboard now supports the Simulator target: live values and charts, plus variable writes through dashboard controls while the program is running.
+- Added panel attachment and reattachment without stopping the program, project run/stop controls from the dashboard, and connection cleanup when the simulator restarts.
+- Added the same espide_dashboard.py library used on physical devices to the simulator filesystem. Its source and wire protocol are not forked for the simulator; a separate adapter supplies the required communication. The library copy is updated manually.
+- Communication with the running simulator requires shared memory (SharedArrayBuffer). The dashboard supports simultaneous active-block highlighting and program slowdown; simultaneous breakpoint and tracepoint sessions remain blocked in this version.
+
+[08.11.2026] 2.1.106_beta
+- Updated the simulator's MicroPython WebAssembly runtime from 1.28.0-6 to 1.29.0-6. The JavaScript module and WASM binary are updated together; synchronized runtime version information and refreshed the cache version.
+
+[08.11.2026] 2.1.105_beta
+- Added compatibility checks between the IDE, simulator frame and Worker. Mixed file versions are rejected during initialization with a specific error message; breakpoints are prepared only after the simulator explicitly confirms support.
+- Updated entry-page and Service Worker cache headers and advanced the shared asset version so updates also fetch fresh simulator files. Added CS/EN/DE/ES translations for diagnostic messages.
+
+[08.11.2026] 2.1.104_beta
+- Added highlighting of the block currently being executed. The new menu includes Program debugging below Save backup, with Off, Immediate, Block/100ms, Block/250ms, Block/500ms and Block/1s modes. Missing settings default to Off.
+- Shortened debug markers to frames starting with DBG and a run identifier. Added simulator highlighting and slowdown support; shortened option labels to fit the menu.
+- Added breakpoints configured on blocks before uploading a program. Execution pauses before the marked block; the debug panel provides Continue and Next block actions and displays global variable values.
+- The debug panel follows the ESP IDE style, with stable action-button positions and icons for program state and actions. Fixed centering of the next-block icon; controls no longer move with the length of the block description.
+- Reduced generated debugging Python. Programs without breakpoints omit pause handling; programs without watched variables omit unnecessary value formatting.
+- Added highlighting of changed variable values and display of the previous value. Variables in the debug panel are sorted alphabetically.
+- Added tracepoints: marked blocks send variable snapshots without pausing the program or artificially limiting transmission frequency. The panel displays the latest complete snapshot.
+- Unified debugging support across USB, Bluetooth, WebREPL and the simulator. Frames are handled correctly when split across multiple received chunks; stale and incomplete snapshots do not replace current values.
+- Expanded the debug panel's drag area to the full header except its buttons.
+- Added the Stop at breakpoints option. While running, users can switch between pausing and continuously sending breakpoint values without uploading the program again, then return to stepping.
+- Breakpoints and tracepoints share a compact value-transfer format and Python emitter. Long USB snapshots are written in small chunks to prevent data loss; UTF-8 and long values remain correctly handled.
+- The debugging menu now uses the project's debugging.png icon. Added debugger files to the offline cache, refreshed asset packs and supplied CS/EN/DE/ES translations.
+- Fixed text-editor sizing when changing terminal height: text no longer remains hidden behind the terminal. Subsequently reduced unnecessary layout calculations and updates while dragging the divider, making resizing substantially smoother.
+
+[25.10.2026] 2.1.71_beta
+- Opening a dashboard automatically attaches it to an already connected board without interrupting the program. A single activation request waits for the first reply without a timeout or repeated requests; waiting can be cancelled at any time. Dashboard editing and project execution remain available while waiting.
+
+[25.10.2026] 2.1.70_beta
+- Fixed decimal formatting of received dashboard values, particularly sliders after device updates. Numeric widgets, slider previews, chart axis labels and gauge bounds now share formatting based on the configured precision. Negative zero is displayed as zero; original data and transmission precision are preserved.
+- Widget buttons now occupy most of their available area and have larger labels. In short widgets, the button takes precedence over the secondary current-value display for easier touch operation.
+
+[24.10.2026] 2.1.69_beta
+- Clarified dashboard data-point communication direction labels: Read from processor, Write to processor, and Read and write. Updated the corresponding CZ/EN/DE/ES labels.
+
+[24.10.2026] 2.1.68_beta
+- Added a Dashboard block in the Program category with a button to open a control panel for a running program. The dashboard is also available from the Device menu and uses the connected USB, Bluetooth or WebREPL driver.
+- Data points are managed separately from widgets. One signal can feed a chart and a value display while also being controlled by a slider. Supports integers, floating-point numbers, booleans and strings up to 64 characters; display inputs may use expressions, while writable inputs use variables.
+- The visual editor supports dragging and resizing value displays, status indicators, numeric and text inputs, sliders with +/− buttons and direct numeric entry, switches, buttons, charts and gauges. Widgets can be removed using their trash icon or the Delete key. Layouts are saved with the project.
+- The dashboard can switch to a small floating window for monitoring values while programming. It follows the IDE light/dark theme and CZ/EN/DE/ES translations. A project can contain multiple independent dashboards.
+- Added refresh choices of 50/100/250/500/1000 ms, per-chart history limits of 2–10,000 points and configuration export/import as .espdash.json. The last-update indicator includes milliseconds; long gaps between samples are not treated as connection failures.
+- Added a standalone HMI at dashboard.html using the same widgets and protocol. It connects to an already running program without sending interruption commands and does not upload programs. Configuration can be loaded from a file or the device.
+- Saving configuration to the device for standalone HMI use is optional and disabled by default. Enabled dashboards are stored together in a single dashboard.json when the project is uploaded. The espide_dashboard.py library belongs in firmware or /lib and is not overwritten when the IDE runs a project.
+- Cleaned up mandatory offline caching: the IDE dashboard uses runtime files in js/ without depending on tools/. Development demos, the device Python library and standalone-HMI-only files are not required to complete the cache. Tests were moved from the runtime js/ directory to tests/js/.
+
+[20.10.2026] 2.1.33_beta
+- Fixed digital input code generation when a variable or expression supplies the GPIO number. Pull-up/pull-down configuration now runs at the block's position, including inside loops; reads reuse a cached Pin object keyed by the actual GPIO number and preserve the input configuration. Code generation for literal GPIO numbers is unchanged.
+- Added support for variable and expression pin numbers in ESP32, ESP32-C3, ESP32-S3, voltage measurement and RP2040 ADC blocks. ADC objects are created when first used and reused; dynamic reads apply the attenuation and resolution requested by each block. Existing value scaling and code generation for literal pin numbers are preserved.
+
+[20.10.2026] 2.1.32_beta
+- Added Spanish (Español): complete UI and Blockly language packs, including custom ESP blocks, Display Designer and Font Editor, the standalone image editor, language selection and offline caching. Translations use Czech as the primary meaning reference alongside English context, preserving keys, placeholders and technical identifiers.
+- Corrected English translations for RGB colour components, Z-axis labels, periodic and one-shot timers, RTC, motor drivers and gyroscope angular velocity. Aligned the Bluetooth name length label and simulator control information with Czech.
+
+[20.10.2026] 2.1.30_beta
+- Choosing USB from the Run connection dialog and then dismissing the port picker now offers the MicroPython installer or cancellation. The offer does not claim firmware is missing: the browser cannot distinguish an empty port list from normal cancellation. Retains the compact layout, SweetAlert information icon, themes and CZ/EN/DE translations. Direct USB connections, Bluetooth and successful connections are unchanged.
+
+[19.10.2026] 2.1.29_beta
+- Improved run and connection analytics: the original project/transport context survives disconnection, each attempt has at most one outcome, and errors distinguish preparation, backup, assets, upload and start. Device picker cancellations are separate from errors; a failed USB Run command write no longer reports success.
+- Added the first successful program submission per loaded page, diagnostic dialog choices and telemetry producer/schema labels. Prepared a revised daily GA4 report separating new data, auditing historical activation and reporting startup types while preserving previous data on query failures. Installing the report and checking GA4 event rules remain separate steps.
+
+[19.10.2026] 2.1.28_beta
+- editor_ready now distinguishes first installation, same-version repeat loads and updates. Added total startup time including the automatic update reload, Service Worker synchronization time and its outcome. The original ready_time_ms remains unchanged; measurement adds no network requests and does not alter caching or loading. Results are also available locally in the console.
+
+[19.10.2026] 2.1.27_beta
+- The Connect your device dialog now shows the standard animated SweetAlert information icon above its title, retaining the compact USB / Bluetooth and Cancel buttons.
+
+[19.10.2026] 2.1.26_beta
+- Updated diagnostic dialog wording: MicroPython communication error, a separate RESET recommendation, an explanation of the required firmware, and Install MicroPython. Updated Czech, English and German translations.
+
+[19.10.2026] 2.1.25_beta
+- The REPL recovery dialog now offers choosing another device, installing firmware, or closing. Reselection releases the previous USB/Bluetooth connection and reuses the normal connection flow. The same dialog also handles the existing Bluetooth raw REPL entry failure without changing BLE commands or timing.
+
+[19.10.2026] 2.1.24_beta
+- The USB connection message now appears on its own line before the MicroPython version. The >>> prompt remains the final console line without inserted status text; the communication sequence and REPL check are preserved.
+
+[19.10.2026] 2.1.23_beta
+- USB connection now checks for a fresh >>> prompt after the existing Ctrl+C / Ctrl+B sequence without additional commands. Buffers are cleared before port selection; connectReplTimeoutMs configures the REPL wait (3000 ms by default). An unconfirmed REPL releases the port and shows RESET / firmware installation guidance with the native animated SweetAlert warning.
+
+[19.10.2026] 2.1.22_beta
+- An unconfirmed USB raw REPL entry now stops the transfer immediately and offers a physical reset recommendation or the existing firmware installer. Stale REPL responses are discarded; successful communication adds no commands or waits. Later timeouts remain transfer errors, not evidence that MicroPython is missing.
+
+[19.10.2026] 2.1.21_beta
+- USB and Bluetooth buttons together fill the same width as Cancel, preserving their compact height and approved hover styling.
+
+[19.10.2026] 2.1.20_beta
+- USB and Bluetooth connection-dialog buttons are more compact (38 px high, 24 px icons) and reuse the add-on manager background and clearer hover/focus styling.
+
+[19.10.2026] 2.1.19_beta
+- The compact connection dialog now matches the welcome screen: neutral colors, concise instructions and equal USB / Bluetooth buttons with the existing icons. Removed the large info icon and updated Czech, English and German text.
+
+[19.10.2026] 2.1.18_beta
+- The USB button uses the item_usb_disconnected.png icon.
+- Connection buttons in the Run dialog now reuse the existing USB and Bluetooth icons from the new menu, preserving localized labels and theme support.
+
+[19.10.2026] 2.1.16_beta
+- Running without a connected device now opens a clear dialog with direct USB or Bluetooth connection actions, according to processor and browser support. The dialog uses the standard animated SweetAlert info icon and supports light/dark themes and Czech, English and German; after connecting, the user presses Run again.
+- Normal connection reminders and user choices are tracked separately (run_connect_prompt / run_connect_choice), without counting as run_attempt or run_error. Diagnostics for an unready simulator are preserved.
+
+[02.10.2026] 2.1.15_beta
+- Rebuilt media.pak with the current welcome-screen icon. Updated the package manifest and offline cache version so the new icon also loads in the PWA.
+
+[26.09.2026] 2.1.12_beta
+- A localized welcome screen now appears on the very first launch, offering a blinking LED example, the complete PONG project, or a fresh project. Both examples use the built-in simulator and require no connected development board.
+- The welcome screen can later be reopened from the end of the Project menu. It has a dedicated icon, real previews, a flat background without the decorative stripe, a subtler close button, and full light and dark theme support.
+- Choosing a fresh project preserves the two default program blocks, matching a newly loaded page.
+- The previews and new icon are included in media.pak, asset-packs.json, and the generated Service Worker fallback list; the original PNG files are used if the package fails.
+- Added the single welcome_choice telemetry event for the user's first choice; manually reopening the screen later does not send it again.
+- The PONG example was updated and its Czech counterpart was fully localized, including variable names, labels, and block comments.
+
+[22.09.2026] 2.1.8_beta
+- The new menu now waits behind the loading screen until the Service Worker finishes preparing its assets. Original files remain the safe fallback after a package failure; project URLs, Simulator, and Electron are unchanged.
+
+[22.09.2026] 2.1.7_beta
+- At build time, 175 small PNG, GIF, SVG, and MFNT assets are grouped into media.pak and display_designer.pak while the application continues to use their original URLs.
+- The Service Worker validates SHA-256 hashes, manifests, offsets, lengths, and MIME types, then stores the extracted files in the versioned offline cache using cache-first delivery.
+- If an index or package is missing or corrupt, the original files are used automatically. An incomplete new cache is never activated, preserving the previous working version.
+- Added a deterministic build script, a read-only check mode, and regression tests for binary fidelity, MIME types, and every fallback path.
+
+[21.09.2026] 2.1.6_beta
+- Expanded Google Analytics product telemetry with state milestones for editor readiness, the first edit, opening a project or example, running a program, connecting a device, and saving a project.
+- A new activation milestone identifies a user who actually edits a project and then runs it successfully in the simulator or on a device.
+- Run events distinguish the simulator from physical hardware, the active transport, and a normalized error category; editor load performance is also grouped into under 3 s, 3–8 s, and over 8 s.
+- Telemetry does not send source code, private filenames, error contents, or device identifiers. Sending is asynchronous, disabled in Electron, and respects a stored analytics opt-out.
+- Public example projects can be compared by their catalog ID, while automatic project loading is not counted as a manual edit.
+
+[05.09.2026] 2.1.1_beta
+- On the first launch without a saved preference, ESP IDE opens in English; the ?lang=cs parameter still explicitly selects Czech.
+- The loading screen and shared-project loading dialog now have Czech, English, and German fallbacks directly in the HTML, so a translation key is never shown on a slow connection.
+- Simulator Lite receives the same APP_VERSION through the Worker and virtual filesystem; a new release refreshes shipped files, preserves user files, and backs up conflicting edits.
+- ESP IDE isolation now uses the WebKit-compatible COEP require-corp policy so live inputs in Bluefy can use SharedArrayBuffer.
+
+[01.09.2026] 2.1.0_beta
+- Added a Games category to the Examples menu with Dodge 3 Lanes, Flappy Bird, Pong, Arkanoid, and Space Invaders.
+- All five games are available in both Czech and complete English versions while preserving their logic, wiring, bitmaps, and comments.
+- Added an English version of the corrected rotary-encoder LED brightness example, including translated comments, variables, and its Display Designer scene.
+- The Blockly/Python switch keeps the Czech artwork in Czech; English, German, and other languages use the new English artwork in both light and dark themes.
+- Both English switch images are included in the application's offline cache.
+
+[22.08.2026] 2.0.211
+- The Simulator target now follows Generic in the list; Generic is used by default when no saved target exists.
+
+[22.08.2026] 2.0.210
+- Simulator Lite: LEDs are smaller and aligned higher in their cards; the label displays LED and GPIO on separate lines.
+
+[22.08.2026] 2.0.209
+- Simulator Lite: All component cards now use the same surface colour in both light and dark themes.
+- Simulator Lite: The scene is transparent by default and its configuration supports an optional bitmap background with auto, contain, and cover modes.
+
+[22.08.2026] 2.0.208
+- Simulator Lite: The panel is now a real resizable right dock, so it no longer covers text tabs or the terminal; it can be hidden or detached into a movable window.
+- Simulator Lite: The header is compact, factory FS reset is in the overflow menu, and the whole panel including its iframe follows the ESP IDE light and dark themes.
+- Simulator Lite: Only the Worker and RPC runtime are renewed before program upload; the iframe, scene, and loaded assets remain in place. A full reload is used only as emergency recovery.
+- Simulator Lite: Factory files are reused from a versioned cache between restarts, and the OLED canvas is aligned with the 800×800 bitmap geometry again.
+- Simulator Lite: NeoPixel now uses a background with eight precisely positioned LEDs, the encoder has a more compact control layout, and the scene surface is transparent.
+- Simulator Lite: Servo mode can be switched at runtime, LED colour changed by clicking, and DC motor labels show GPIO pins on a separate line.
+
+[20.08.2026] 2.0.170
+- Added support for the ESP32-S3 Robotic Board, including a dedicated toolbox, enabled Bluetooth, and custom digital and analog pinout blocks.
+- Integrated MPU6500 gyroscope and accelerometer blocks with Madgwick filter and Python code generators into core Blockly.
+- Added Czech, English, and German translations for the new blocks and toolbox labels.
+
+[16.08.2026] 2.0.159
+- The English versions of the five examples updated on August 15, 2026 were rebuilt from their Czech sources, with the new comments, text, and variable names translated.
+
+[14.08.2026] 2.0.158
+- The Display Designer brush, eraser, and trash icons are now preloaded into the application's offline cache.
+
+[14.08.2026] 2.0.157
+- The Examples item in the new menu now uses its own new icon, which is also included in the application's offline cache.
+
+[14.08.2026] 2.0.156
+- All 12 example projects are now also available in English under examples/en.
+- The English projects include translated comments, text output, variable names, and procedure names, while preserving the wiring, pins, and logic of their Czech originals.
+
+[14.08.2026] 2.0.155
+- The Examples menu now loads bundled .blk projects directly from the server instead of using the former share codes.
+- The catalog contains Basic, Sensors, and Displays and keeps translated labels and relative project paths together in one maintainable place.
+- Czech uses examples/cs with an English fallback; English, German, and future languages use examples/en.
+- A downloaded file is validated before it is opened, leaving the current project unchanged on failure. Online mode fetches the current server copy, while previously opened examples remain available from the PWA cache when offline.
+- The chevrons beside Examples and its submenu categories are now vertically centered.
+
+[04.08.2026] 2.0.152
+- Text blocks for character and substring extraction, searching, case conversion and whitespace trimming now safely convert numeric input to text.
+- The length and empty-value blocks now accept numbers while preserving their existing behaviour for strings, lists and other collections.
+- The regular and small-font OLED text blocks now accept number blocks; generated MicroPython converts their values to text automatically.
+- The distributed Blockly blocks and Python generator were rebuilt.
+
+[30.07.2026] 2.0.151
+- Settings now include automatic Blockly project backup to /backup.blk.gz with Never, USB only and Always modes.
+- The Project menu can open the latest device backup and shows a clear error when the backup is missing or damaged.
+- The Project dropdown now uses the available screen height, so it fits without a scrollbar on a typical display.
+- Newly saved and shared Blockly projects now contain only the add-ons they actually use; incomplete projects are not saved when a dependency is missing.
+- A missing dependency module during a partial update no longer stops the toolbox from loading; project export remains safely blocked until the update is complete.
+- Toolbox category icons are now restored correctly even when translations load more slowly from the web server.
+
+[28.07.2026] 2.0.148
+- The “Draw OLED design” block now has a new default-on “Refresh display” checkbox.
+- When enabled, it appends `display.show()` after the static background and every dynamic layer. Disabling it still allows additional blocks to draw into the framebuffer before refreshing separately.
+- Czech, English and German translations were added, and the distributed Blockly blocks and Python generator were rebuilt.
+
+[28.07.2026] 2.0.147
+- The selected layer's white/black colour control moved from the crowded right sidebar into a contextual bar below the display.
+- A drawing shows colour only once in its brush toolbar; the general layer colour is hidden for drawings and while a drawing tool is active.
+- Every new rectangle, ellipse, line, text and bitmap now starts white regardless of a previously selected layer or brush colour.
+- The recovered sidebar space has been returned to the layer list.
+
+[28.07.2026] 2.0.146
+- Rectangles, ellipses, lines, text and bitmaps now share one white/black colour control; old inverted text is migrated to black automatically.
+- A drawing uses separate white and black 1-bit masks, allowing white pixels, black pixels and a truly transparent eraser in one layer. Existing drawings remain compatible.
+- The generator draws simple black shapes directly with colour 0. Black rasterized objects and dynamic drawings use transparent blits, and a second mask is emitted only when black pixels actually exist.
+- Opening the graphic editor now deselects its source Blockly block and moves focus into the dialog, preventing Delete from accidentally removing the block behind the editor.
+
+[28.07.2026] 2.0.145
+- A drawing now gets a selection outline around its actual painted pixels and can be grabbed by that outline, dragged with the mouse, or moved by editing X/Y.
+- Moving a drawing only changes its layer offset; the packed 128×64 bitmap is not resampled, and subsequent brush strokes correctly use its local coordinates.
+
+[27.07.2026] 2.0.144
+- Bluetooth live preview now uses a separate conservative profile: 48-byte framebuffer blocks, transport pieces no longer than 20 characters, 90ms intra-command gaps, 140ms inter-command gaps, and substantially longer timeouts.
+- Initialization Python is no longer sent or compiled as one large block. It is split into several smaller raw-REPL commands, and every command is transmitted in bounded pieces on all connection types.
+- USB retains fast 128-byte framebuffer blocks while also receiving light splitting of long initialization commands for lower-memory processors.
+
+[27.07.2026] 2.0.143
+- Changing layer visibility now schedules an immediate live-preview update.
+- Once per second, an active preview compares a freshly rasterized scene with the last acknowledged frame. It sends nothing when unchanged and reuses the same sequential queue when changed, preventing concurrent REPL transfers.
+
+[27.07.2026] 2.0.142
+- Live preview now updates when selected objects are moved with arrow keys, including key repeat and the 5 px `Shift` step.
+- Typing directly into a text layer also schedules a connected-display refresh, while the shared debounce continues protecting the REPL from flooding.
+
+[27.07.2026] 2.0.141
+- The OLED Display Designer now provides live preview on a connected ESP over the existing USB, BLE, or WebREPL connection without modifying REPL drivers.
+- Helper functions are installed in RAM through raw REPL; the framebuffer is then transferred as safe printable Base64 commands in 128-byte blocks and rendered only by a separate `show()` call.
+- The first preview sends the complete framebuffer, while later updates send changed blocks only. Debouncing, a sequential queue, and inter-command delays avoid flooding slower boards.
+- Added clear errors for a disconnected board, missing framebuffer, missing `display.show()`, framebuffer-size mismatch, rejected data, and device timeout.
+
+[25.07.2026] 2.0.140
+- The subtle pencil icon in the OLED Display Designer block was replaced with a prominent localized “Open graphic editor” CTA button on its own block row.
+
+[25.07.2026] 2.0.139
+- Fixed dynamic inverted text on monochrome framebuffers: the library now inverts the mask directly inside its reusable buffer and renders black pixels with transparency key 1.
+- The fix uses neither a palette nor another framebuffer, and repeated identical characters reuse the already inverted mask.
+- The text-property panel receives more vertical space at the expense of a smaller layer-list area, keeping the new checkbox inside its box.
+
+[25.07.2026] 2.0.138
+- Every layer-list row now has its own local trash icon. Deleting one layer requires confirmation and remains reversible through Undo.
+- Text layers support inverted colours for rendering black glyphs over a light background, including dynamic text and coordinates.
+- Inverted dynamic text reuses the original one-bit font mask without creating a font copy or another glyph framebuffer.
+
+[25.07.2026] 2.0.137
+- Lines in the OLED Display Designer can use a 1, 2, 3, or 5 px width; the preview, static framebuffer, and generated code share the same deterministic pixels.
+- Rectangles support a corner radius from 0 px up to half of the shorter side for both outline and filled variants.
+- One-pixel lines and square-corner rectangles continue using the fast MicroPython `line()`, `rect()`, and `fill_rect()` functions. Thick lines and dynamic rounded rectangles are rasterized in advance and rendered as aligned transparent bitmaps.
+
+[25.07.2026] 2.0.136
+- Added an integrated OLED Display Designer Blockly block for creating monochrome 128×64 px scenes; the complete editable scene is stored directly in the block mutation and remains part of the project.
+- The designer supports rectangles, lines, ellipses, text, imported bitmaps, and freehand drawing with multiple brush and eraser sizes.
+- Objects can be selected individually or as a group, moved with the pointer or arrow keys, resized from their corners, duplicated, copied and pasted with `Ctrl+C`/`Ctrl+V`, aligned, and evenly distributed.
+- Layers can be named, hidden, duplicated, deleted, and reordered with arrow buttons; dynamic layers automatically remain above the static background.
+- Added local Undo/Redo history, an unsaved-changes warning on close, and shortcut capture so the Blockly block behind the dialog is not copied or deleted together with a selected object.
+- The designer follows both light and dark themes, uses higher-contrast active buttons, and provides a compact responsive layout, an enlarged mode, and stable property and layer panels without unwanted dialog movement or nested scrollbars.
+- The pixel grid now uses a dedicated canvas and integer physical scaling, keeping every pixel cell equally sized and every line sharp at different DPI scales; the brush and eraser cursor shows the exact affected area.
+- The Bitmap button opens the native PNG, JPEG, BMP, or WebP file picker directly. Import controls include resizing, black threshold, inversion, dithering, and a choice between opaque black pixels and transparent background pixels.
+- The Text tool provides integrated bitmap fonts with pre-rendered `ABCabc123` previews, the 5×8 default font, and direct text editing; user-imported fonts are appended to the end of the list.
+- Added an advanced monospace font editor with pixel editing for all 96 glyphs, text preview, cell resizing, global X/Y glyph shifting, MFNT import/export, and generation from fonts available on the system.
+- The font editor imports bitmap BDF, PSF1/PSF2, PSFU, and gzip variants including Unicode tables; a separate tool can also convert bitmap OTB strikes to MFNT without rasterization.
+- MFNT v1 exports now use the processor-friendly `MONO_VLSB` layout with height aligned to complete eight-pixel pages. Every preview and renderer follows the mandatory 1 px spacing between characters.
+- Added the `/lib/espide_monofont.py` firmware library; generated code uses the standard `from espide_monofont import MonoFont` import, caches font instances, and safely replaces unsupported characters with spaces without seeking beyond the font file.
+- Static layers are precomputed in the browser into one framebuffer by default. Dynamic text, X/Y coordinates, and visibility can optionally become Blockly mutation inputs and are rendered above the static background.
+- Added an optional project-wide mode that stores all non-empty static scenes in one raw `/gfx/scene.dat` file; the file and required custom fonts are uploaded before Run, and scenes load through a fast `seek()` and `readinto()` path.
+- Empty and dynamic-only scenes no longer embed or upload 1024 zero bytes and simply clear the existing framebuffer. Generated code uses shorter identifiers and emits one-use coordinates directly inside drawing calls.
+- Unified byte alignment for all local framebuffers and added correct handling of negative coordinates and objects extending beyond the display; clipping happens only during final rendering and off-screen parts remain editable.
+- The curated collection now contains 33 distinct integrated fonts with local previews; redundant 8×8, 8×16, 16×32, and 28×64 fonts were also removed from the offline cache.
+- Improved application startup: the initial Blockly locale loads before block registration, eliminating dozens of false `No message string for %{BKY_...}` warnings and their expensive stack traces.
+
+[21.07.2026] 2.0.72
+- Added German localization for the interface, Blockly blocks, and image editor.
+- The language selector now safely handles Czech, English, and German; rapid changes are applied in the correct order.
+- Bilingual add-ons without German text use their English translation in German mode instead of the Czech default text.
+- German language assets are included in the offline cache and custom Blockly dialogs follow the active locale.
+- The German interface was reviewed against a native-speaker translation; labels, status messages, and technical terminology are more natural and use a consistent informal address.
+- The loading screen now uses the selected language during an offline-version update, before the main language pack has loaded.
+- Fixed German `x`/`y` coordinate labels in display and chart blocks: the incorrect `j` is now `y`, and both axes consistently use lowercase letters.
+
+[17.07.2026] 2.0.66
+- The application, versioned assets, and offline cache now use the single `APP_VERSION` value in `index.html`; the Service Worker reads it from its registration URL.
+- Precache downloads at most eight files in parallel, has a fixed timeout, and activates a new version only after every offline asset is stored.
+- A complete cache for the same version is reused without downloading it again, and static assets are no longer needlessly revalidated in the background.
+- Updates stay behind the loading screen, while failures and timeouts continue with the previous active version without a delayed takeover of the open page.
+- Fixed hard reloads where the correct Service Worker is active but the current document has no `navigator.serviceWorker.controller`.
+- `index.html` and `sw.js` are always revalidated by the server; Service Worker CacheStorage and offline startup remain available.
+
+[13.07.2026] 2.0.65
+- Reduced category and project-name typography in the Examples side panel.
+
+[13.07.2026] 2.0.64
+- Added Examples to the new Project menu between automatic startup and opening a project from PC.
+- Examples are shown in a side tree with four learning categories and load existing six-character share codes.
+- The example catalog is kept separately in `js/examples_catalog.js` and supports menu translations and both themes.
+
+[13.07.2026] 2.0.63
+- The MCP browser bridge is disabled by default, so opening ESP IDE normally no longer attempts to connect to `ws://127.0.0.1:8765`.
+- The AI bridge can be enabled explicitly with the `?espide_mcp=1` parameter or `ESPIDE_AI_MCP_BRIDGE.enable()`.
+- Removed endless WebSocket reconnection attempts when the MCP server is stopped or unavailable.
+- Bumped the application and Service Worker cache version so the fixed bridge replaces the older cached version.
+
+[13.07.2026] 2.0.62
+- Extracted the Blockly automation helper from `index.html` into the versioned `js/espide_ai_api.js` API while preserving backward compatibility.
+- Added tools for reading IDE state, listing and describing blocks, inspecting the Blockly workspace, generated code, terminal output, settings, and add-on metadata.
+- Added events for workspace, connection, language, toolbox, and terminal changes.
+- Added transactional `apply_workspace_patch` with `dryRun` preview, revision checks, validation, automatic rollback, and Undo support.
+- Added a local MCP server and loopback browser bridge for controlling ESP IDE from Codex without an OpenAI API key in the web application.
+- Added project Codex rules, an add-on development workflow, automated `.newblk` tests, and direct CZ/EN text support for blocks and toolbox entries.
+
+[01.06.2026] 2.0.61
+- SPI OLED display initialization now uses the MISO pin required by MicroPython when creating `SoftSPI`.
+- Updated SPI OLED block labels and pin diagnostic messages.
+- Bumped the application and Service Worker cache version so `sw.js`, Blockly JavaScript files, and translations refresh correctly.
+
+[31.05.2026] 2.0.60
+- Local JS and CSS files loaded by `index.html` are now versioned consistently from the application version.
+- Fixed `js/new_menu.js` and `css/new_menu.css` loading, which still used the old `2026-05-29` query version and could keep the old menu on some devices.
+
+[30.05.2026] 2.0.59
+- Language JSON files `i18n/*.json` and Blockly translation files `js/{lang}.js` are now loaded with a version query based on the current ESP IDE version.
+- The service worker now respects query parameters for static files, so changing `?v=` reliably forces a fresh version to load.
+- Added `js/en.js` to the offline cache.
+
+[30.05.2026] 2.0.58
+- When automatic starter blocks are enabled, ESP IDE now asks whether to add them to the current project as well.
+- The prompt is shown only when the Blockly workspace has neither `program_start` nor `program_loop`; inserting the blocks does not replace the existing program.
+
+[30.05.2026] 2.0.57
+- Moved `program_start` and `program_loop` to the top of the Program section in all toolboxes.
+
+[30.05.2026] 2.0.56
+- Fixed generation order for the starter program blocks.
+- Code that runs once is now generated before the infinite loop even when the loop block is placed higher on the workspace.
+
+[30.05.2026] 2.0.55
+- On a clean editor start, the empty Blockly workspace now automatically receives starter blocks for code that runs once and an infinite loop.
+- Automatic insertion is skipped when loading a complete program from a link or opening an existing project.
+- Added a Settings option to enable or disable starter program blocks. The setting is stored in `localStorage` and defaults to enabled.
+- Added CZ/EN text and prepared caching for the `item_auto_start_blocks.png` icon.
+
+[29.05.2026] 2.0.54
+- Added program blocks for a `setup()` / `loop()` style flow: code that runs once and an infinite loop.
+- The infinite loop block generates `import utime` and calls `utime.sleep_ms(0)` on every iteration so interrupts and background tasks can be handled.
+- Added CZ/EN translations and made the blocks available in the Program category for all toolboxes.
+
+[29.05.2026] 2.0.53
+- Save dialogs now remember the last project name used.
+- After saving or loading a file, the name is propagated to both the PC save dialog and the ESP save dialog.
+- Text file names are stored in project dialogs without their extension, preventing doubled extensions when later saving a Blockly project.
+
+[26.05.2026] 2.0.52
+- Add-ons with `toolbox_mode: addon_only` no longer replace the toolbox automatically without confirmation.
+- Loading such an add-on now shows a dialog where the user can choose whether to replace the whole toolbox or only add the add-on blocks to the standard toolbox.
+- The user's choice is stored with the add-on and respected during later toolbox refreshes, project loads, and catalog installs.
+- Added CZ/EN dialog text for the add-on toolbox mode decision.
+
+[19.05.2026] 2.0.51
+- Servo library now provides much more precise position control using newer PWM write functions.
+- Updated related toolboxes, cache, and translations for the current beta build.
+
+[19.05.2026] 2.0.50
+- Added blocks for saving and loading variable values to an INI file.
+- New `pvstore.py` library keeps data types and reports errors to the console.
+
+[19.05.2026] 2.0.49
+- OLED blocks can now select the display type: automatic, SSD1306, SSD1309, or SH1106.
+- Added SPI OLED driver variant and improved SH1106 offset support.
+
+[19.05.2026] 2.0.48
+- Bluetooth connection was adjusted for better compatibility with Apple devices.
+- Improved BLE error reporting and transfer stability.
+
+[19.05.2026] 2.0.47
+- Added WebSocket driver for the ESP IDE desktop application.
+- Updated desktop connection flow without depending on WebSerial/WebBluetooth.
+
+[18.04.2026] 2.0.22
+- Stabilized add-on installation in Electron via `postMessage` transport.
+- Add-on catalog in Electron now opens with `transport=postmessage`.
+- Web installation via `localStorage` remains unchanged.
+- Backward compatibility kept for older IDE versions (`espide.install.done` fallback).
+
+[18.04.2026] 2.0.21
+- Fixed Service Worker update flow to prevent unexpected UI restarts.
+- On SW version mismatch, loading stays visible until update finishes and reload happens before normal UI is shown.
+- Added SW version check via `GET_VERSION` message.
+- Offline/PWA: added `toolbox_ESPBIT.xml`; manifest now uses relative `start_url`/`scope` and icon paths.
+
+[17.04.2026] 2.0.20
+- Improved BLE diagnostics on iOS/Bluefy: numeric errors (for example `2`) are mapped to readable messages with CZ/EN i18n.
+- Unified asset cache-busting `?v=` parameters in main HTML.
+- SW registration now uses relative `sw.js` and URL-derived scope (removed hardcoded beta path).
+- Fixed `filemanager.html` paths and added missing files to SW precache.
+
+[29.03.2026] 2.0.14
+- Added compressed Blockly save to ESP (`.blk.gz` in `/BLK/`).
+- Added `save_esp_dialog`; text mode save behavior remains unchanged (no compression).
+- File Manager can open compressed Blockly files (`.blk.gz` and `.xml.gz`).
+- Improved overlay performance (removed `backdrop-filter`).
+- SW: bumped cache version and added `js/pako.min.js` to precache.
+
+[29.03.2026] 2.0.13
+- Introduced new top menu system (`css/new_menu.css`, `js/new_menu.js`, `media/new_menu/`).
+- Added 3 menu layouts (`layout1`, `layout2`, `original`) with legacy `more_menu` compatibility.
+- Stabilized `modeSwitch`, fixed quick-panel conflicts, and improved topbar responsiveness.
+- Reworked Device/Settings menu behavior (USB/BLE state rows, theme selector, `autoRunOnBootDefault`, toolbox icons).
+- Updated i18n labels, unified visual readability, and optimized `syncState()` (50 ms throttle).
+- SW: added new menu assets to precache.
+
+[21.03.2026] 2.0.12
+- Stabilized USB REPL initialization after connect.
+- Improved RAW REPL enter sequence/timing; unified USB and BLE behavior.
+- Added new C-shaped `program_section` block (label + enable/disable section toggle).
+
+[19.03.2026] 2.0.11
+- Fixed offscreen workspace screenshot crop (no extra left empty area).
+- Improved bounding-box + padding crop calculation.
+- Other screenshot modes remain unchanged.
+
+[11.03.2026] 2.0.10
+- Stabilized full-workspace screenshots at larger Blockly zoom values.
+- Offscreen capture now renders at stable scale 1.0 and increases resolution via render scale.
+- Preserved top-level block coordinates (no unintended reflow).
+- Removed temporary screenshot debug tooling.
+
+[11.03.2026] 2.0.9
+- Blockly PNG screenshots now use transparent background by default.
+- Added optional white background (`whiteBackground: true` / `background: "white"`).
+- Fixed background rendering in both `visible` and `offscreen` modes.
+- Offscreen full-workspace screenshots respect current Blockly zoom.
+- `Ctrl+Shift+S` now exports transparent screenshot by default.
+
+[24.02.2026] 2.0.8
+- Added universal toolbox `toolbox_Generic.xml` for generic MicroPython boards.
+- Added processor toolboxes for ESP32C6 and RP2350.
+- Added ESP32 ADC voltage blocks in mV and V.
+
+[22.02.2026] 2.0.7
+- USB init no longer overwrites existing `run_code()` / `stop_code()` in `boot.py`.
+- Extended `idecode` diagnostics (exception type, traceback, hints, better `MemoryError` handling).
+- Added Blockly screenshot features (visible/offscreen, PNG export, toolbox batch capture).
+- Added CZ/EN i18n texts for screenshot features.
+- Restored `index.html` encoding to UTF-8 without BOM.
+
+[20.02.2026] 2.0.6
+- Added binary BLE upload protocol (MAGIC/SEQ/LEN/CRC8) with window ACK.
+- Implemented transfer recovery (retry, NAK resync, expected SEQ status) plus CANCEL control frame.
+- Upload now stops running code first (Ctrl+C); added BLE Config negotiation (MTU/chunk).
+- Added fallback to legacy REPL upload when capability/config is unavailable.
+- Hardened BLE connect flow (GATT step timeouts + strict cleanup on error).
+
+[16.02.2026] 2.0.5
+- Added Bluetooth Settings dialog in menu (with CZ/EN texts).
+- Device name validation: 3-8 chars, basic ASCII.
+- Read/write BLE name in `/cfg/ble_name.cfg`; disabling Bluetooth removes config.
+- Fixed dialog close behavior and reduced REPL collisions during read/save.
+- Stabilized Service Worker update behavior.
+
+[25.01.2026] 2.0.4
+- Added theme and language options in menu (saved to localStorage).
+- Stabilized I18N loading and auto-load of shared projects from URL.
+- Improved File Manager toolbar responsiveness and adaptive controls.
+- Improved Service Worker update flow and added startup options (force toolbox, lock processor, hide File Manager icon).
+- Installer updates: ESP8266 flash fixes and binary `.mpy` upload support.
+
+[14.01.2026] 2.0.3
+- Added dark mode with menu switch (saved to localStorage).
+- Updated UI, ACE editor, and terminal styling for light/dark themes.
+- Added loading screen with logo and spinner.
+- Added support for `dark_*` assets and automatic theme switching.
+- Updated File Manager styling and Service Worker cache for new dark assets.
+
+[23.11.2025] 2.0.2
+- Minor fixes in file manager and loading its library
+- Modified function for stopping the program for better reliability
+
+[14.11.2025] 2.0.1
+- Fixed broken dialogs after opening file manager
+- Fixed broken file manager after reconnecting device
+- Removed duplicate javascript imports in file manager
+- When close file manager cleanup and enable REPL
+
+[10.11.2025] 2.0.0
+- Fixed dialogs in file manager for desktop version
+- Modified bluetooth connection function in desktop version
+- Modified cache work for desktop application
+- Disabling joystick buttons and installing FW for desktop version
+
+[4.11.2025] 2.0.0_beta
+- Reworked window size calculation on mobile devices
+- Fixed bugs in file manager
+- Added circular buffer to bluetooth library
+
+[9.10.2025] 1.13.6
+- Added file manager
+- Rewrote Bluetooth library due to bug in Micropython
+- Added hack for stopping program in Bluetooth mode
+- Added functions for saving files to ESP
+
+[21.9.2025] 1.13.5
+- Optimized user interface for mobile devices
+- Upscale graphics for better display on high PPI displays
+- Handling switching between USB and Bluetooth connections
+- Added text mode with panels
+- Saving text editor content to localstorage
+
+[21.9.2025] 1.13.4
+- Added support for Bluetooth low energy
+- Fixed some dialogs on mobile devices
+
+[14.9.2025] 1.13.3
+- Extensions are saved to the project as comments in xml
+- Loading a project from a file sets the processor and integrates add-ons
+- Loading a project from a URL: sets the processor and integrates add-ons
+- Added the list of changes and editor versioning to the drop-down menu
+
+[12.8.2025] 1.13.2
+- Added support for ESP8266 processors
+
+[16.6.2025] 1.13.1
+- Added the function for installing libraries to the processor via USB
+
+[13.4.2025] 1.13.0
+- Added support for RP2040 processors
+
+[2.3.2025] 1.12.0
+- Released USB - Serial version of ESP IDE V1.12
+- Added support for ESP32S3
+- Added blocks for file system
+- Added blocks for VL53L0X laser rangefinder
+- Added blocks for PCF8574 port expander
+- Added blocks for UART communication
+- Toolbox layout adjustment.
+
+[2.22.2025] 1.11.0
+- Reworked functions for loading toolbox
+- Optimized webserver
+- Added file manager
+- Compression of user projects to save FLASH memory
+
+[19.5.2024] 1.10.0
+- Optimized webserver code
+- Reworked I2C interface initialization.
+- Bug fixes
+
+[27.3.2024] 1.10.0
+- New code for webserver implemented
+- Extended blocks for controlling DC motors using PWM
+- Added blocks for 5x5 neopixel matrix
+- Optimized user interface for mobile devices
+
+[12.2.2024] 1.08.0
+- Added support for ESP32C3
+- New interface for managing user blocks
+- Implemented HTTP request block
+- Try Catch and other functions.
+
+[16.1.2024] 1.7.0
+- Virtual joysticks for easy control of robotic vehicles
+
+[17.10.2023] 1.6.0
+- Implemented support for ESP Now communication between processors
+- Optimized webserver.
+
+[25.3.2023] 1.05.0
+- Added a block for reading ADC pins for the joystick
+- Added support for the TCS34725 sensor
+- Added support for Rotary encoders
+- Added support for the MPU6050 gyroscope
+- Added support for controlling model servo motors
+
+[9.5.2022] 1.03.0
+- Created an image editor for OLED Display
+- Experimental support for ESP8266.
+
+[22.4.2022] 1.02.0
+- Added remote view of OLED Display.
+
+[15.1.2022] 1.01.0
+- Expanded blocks for controlling the robot
+- Optimized the webserver code
+- Fixed bugs.
+
+[2019] 1.0.0
+- First version of ESP IDE released.
